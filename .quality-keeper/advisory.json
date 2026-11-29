@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "testing_types": [
+    {
+      "testing_type": "unit_testing",
+      "declarations": [
+        {
+          "path": ".github/workflows/ci_cd.yml",
+          "job": "build"
+        }
+      ],
+      "coverage_reports": [
+        {
+          "path": "jacoco.xml",
+          "format": "jacoco"
+        }
+      ]
+    },
+    {
+      "testing_type": "build_verification",
+      "declarations": [
+        {
+          "path": ".github/workflows/ci_cd.yml",
+          "job": "build"
+        }
+      ],
+      "coverage_reports": []
+    }
+  ]
+}
