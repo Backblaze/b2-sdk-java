@@ -94,15 +94,60 @@ jobs:
 
       - name: Check GitHub Pages status
         if: github.ref == 'refs/heads/master'
-        uses: crazy-max/ghaction-github-status@v4
-        with:
-          pages_threshold: major_outage
+        shell: bash
+        run: |
+          "$UV_VENV/bin/python" - <<'EOF'
+          import json, sys, urllib.request
+          url = "https://www.githubstatus.com/api/v2/summary.json"
+          try:
+              with urllib.request.urlopen(url, timeout=30) as r:
+                  summary = json.load(r)
+          except Exception as e:
+              print(f"::error::Unable to contact GitHub Status API at this time. ({e})")
+              sys.exit(1)
+          levels = {"minor": "warning", "major": "error", "critical": "error", "maintenance": "warning"}
+          level = levels.get(summary["status"]["indicator"])
+          desc = summary["status"]["description"]
+          print(f"::{level}::GitHub Status: {desc}" if level else f"GitHub Status: {desc}")
+          ranks = ["operational", "degraded_performance", "partial_outage", "major_outage", "under_maintenance"]
+          threshold = ranks.index("major_outage")
+          unhealthy = []
+          for c in summary.get("components", []):
+              if c["name"].startswith("Visit "):
+                  continue
+              print(f"  {c['status']:<22} {c['name']}")
+              if c["name"] == "Pages" and c["status"] in ranks and ranks.index(c["status"]) >= threshold:
+                  unhealthy.append(f"Pages ({c['status']} >= major_outage)")
+          for i in summary.get("incidents", []):
+              print(f"Incident: {i['name']} ({i['shortlink']})")
+          # Like crazy-max/ghaction-github-status@v4, only fail while an incident is open.
+          if unhealthy and summary.get("incidents"):
+              print("Unhealthy: " + ", ".join(unhealthy))
+              print("::error::GitHub is unhealthy. Following your criteria, the job has been marked as failed.")
+              sys.exit(1)
+          EOF
 
       - name: Deploy Javadoc
         if: (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/api-v2' || github.ref == 'refs/heads/7.x') && success()
-        uses: crazy-max/ghaction-github-pages@v3
-        with:
-          target_branch: gh-pages
-          build_dir: core/build/docs/javadoc
+        shell: bash
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BUILD_DIR: core/build/docs/javadoc
+          TARGET_BRANCH: gh-pages
+        run: |
+          set -euo pipefail
+          if [ ! -d "$BUILD_DIR" ]; then echo "::error::Build dir does not exist"; exit 1; fi
+          auth="$(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 | tr -d '\n')"
+          echo "::add-mask::$auth"
+          export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0="http.https://github.com/.extraheader" GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $auth"
+          site="$(mktemp -d)"
+          cp -R "$BUILD_DIR"/. "$site"/
+          cd "$site"
+          git init -q
+          git checkout -q --orphan "$TARGET_BRANCH"
+          git config user.name "GitHub"
+          git config user.email "noreply@github.com"
+          if [ -z "$(git status --porcelain)" ]; then echo "Nothing to deploy"; exit 0; fi
+          git add --all .
+          git commit -q --allow-empty --author "github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>" --message "Deploy to GitHub pages"
+          git push --force "https://github.com/${GITHUB_REPOSITORY}.git" "$TARGET_BRANCH"
