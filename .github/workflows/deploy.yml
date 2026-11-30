@@ -11,6 +11,8 @@ jobs:
     name: Deploy
     if: github.repository == 'Backblaze/b2-sdk-java'
     runs-on: ubuntu-latest
+    permissions:
+      contents: write  # gh release create
     steps:
       - uses: actions/checkout@v4
         with:
@@ -42,15 +44,17 @@ jobs:
           echo ::set-output name=tag::$tag_name
 
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          tag_name: ${{ steps.get_tag.outputs.tag }}
-          name: ${{ steps.get_tag.outputs.tag }}
-          prerelease: false
-          draft: false
-          files: |
-            core/build/libs/bundle-*.jar
-            httpclient/build/libs/bundle-*.jar
-            samples/build/libs/bundle-*.jar
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ steps.get_tag.outputs.tag }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          files=(core/build/libs/bundle-*.jar httpclient/build/libs/bundle-*.jar samples/build/libs/bundle-*.jar)
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            if (( ${#files[@]} )); then gh release upload "$TAG" "${files[@]}" --clobber; fi
+          else
+            gh release create "$TAG" "${files[@]}" --title "$TAG" --notes "" --verify-tag
+          fi
