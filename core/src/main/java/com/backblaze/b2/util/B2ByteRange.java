@@ -68,6 +68,10 @@ public class B2ByteRange {
 
         Long start = longOrNullFromStr(matcher.group(1));
         Long end = longOrNullFromStr(matcher.group(2));
+        if ((start == null && !matcher.group(1).isEmpty())
+                || (end == null && !matcher.group(2).isEmpty())) {
+            return null;
+        }
         if (start == null && end == null) {
             return null;
         }
@@ -145,7 +149,12 @@ public class B2ByteRange {
             return null;
         }
         else {
-            return Long.valueOf(s);
+            try {
+                return Long.valueOf(s);
+            }
+            catch (NumberFormatException e) {
+                return null;
+            }
         }
     }
 
