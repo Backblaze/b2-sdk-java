@@ -60,7 +60,6 @@ public class B2UtilFindingsTest extends B2BaseTest {
     }
 
     /** Finding C29: a range number too large for a long must give null (as documented), not throw. */
-    @Category(KnownDefect.class)
     @Test
     public void testFindingC29_parseOverflowingNumberReturnsNull() {
         try {

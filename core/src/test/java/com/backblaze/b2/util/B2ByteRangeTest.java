@@ -60,6 +60,15 @@ public class B2ByteRangeTest extends B2BaseTest {
     }
 
     @Test
+    public void testNumberBeyondLongRangeIsGarbage() {
+        assertNull(B2ByteRange.parse("bytes=99999999999999999999-"));
+        assertNull(B2ByteRange.parse("bytes=-99999999999999999999"));
+        assertNull(B2ByteRange.parse("bytes=0-99999999999999999999"));
+        assertNull(B2ByteRange.parse("bytes=99999999999999999999-1"));
+        assertEquals(new B2ByteRange(0L, Long.MAX_VALUE), B2ByteRange.parse("bytes=0-9223372036854775807"));
+    }
+
+    @Test
     public void testNumberOfBytes() {
         //noinspection ConstantConditions
         assertEquals(20, B2ByteRange.parse("bytes=0-19").getNumberOfBytes());
