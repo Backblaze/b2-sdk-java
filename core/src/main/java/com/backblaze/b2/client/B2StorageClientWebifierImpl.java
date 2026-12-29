@@ -753,7 +753,7 @@ public class B2StorageClientWebifierImpl implements B2StorageClientWebifier {
         uriBuilder
                 .append(API_VERSION_PATH)
                 .append("b2_download_file_by_id?fileId=")
-                .append(request.getFileId());
+                .append(percentEncode(request.getFileId()));
 
         maybeAddOverrideHeadersToUrl(uriBuilder, 1, request);
         return uriBuilder.toString();
@@ -778,7 +778,7 @@ public class B2StorageClientWebifierImpl implements B2StorageClientWebifier {
 
         uriBuilder
                 .append("file/")
-                .append(bucketName)
+                .append(percentEncode(bucketName))
                 .append("/")
                 .append(percentEncode(fileName));
 

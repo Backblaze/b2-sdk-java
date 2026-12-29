@@ -4,8 +4,6 @@
  */
 package com.backblaze.b2.client;
 
-import com.backblaze.b2.testing.KnownDefect;
-import org.junit.experimental.categories.Category;
 import com.backblaze.b2.client.structures.B2DownloadByIdRequest;
 import com.backblaze.b2.client.structures.B2DownloadByNameRequest;
 import com.backblaze.b2.client.webApiClients.B2WebApiClient;
@@ -21,7 +19,6 @@ public class B2WebifierUrlFindingsTest extends B2BaseTest {
             mock(B2WebApiClient.class), "agent/1.0", "https://api.testb2.com", null);
 
     /** Finding C24: an "&" or "=" in a file id must be encoded so it cannot inject extra download options. */
-    @Category(KnownDefect.class)
     @Test
     public void testFindingC24_fileIdWithAmpersandIsEncodedInDownloadByIdUrl() throws Exception {
         final String url = webifier.getDownloadByIdUrl(B2TestHelpers.makeAuth(1),
@@ -30,7 +27,6 @@ public class B2WebifierUrlFindingsTest extends B2BaseTest {
     }
 
     /** Finding C24: an "=" in a file id must be encoded as part of the query value. */
-    @Category(KnownDefect.class)
     @Test
     public void testFindingC24_fileIdWithEqualsIsEncodedInDownloadByIdUrl() throws Exception {
         final String url = webifier.getDownloadByIdUrl(B2TestHelpers.makeAuth(1),
@@ -39,7 +35,6 @@ public class B2WebifierUrlFindingsTest extends B2BaseTest {
     }
 
     /** Finding C24: an "&" in a bucket name must be encoded in the download-by-name URL. */
-    @Category(KnownDefect.class)
     @Test
     public void testFindingC24_bucketNameWithAmpersandIsEncodedInDownloadByNameUrl() throws Exception {
         final String url = webifier.getDownloadByNameUrl(B2TestHelpers.makeAuth(1),
