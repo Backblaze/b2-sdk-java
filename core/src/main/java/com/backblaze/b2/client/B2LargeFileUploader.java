@@ -138,7 +138,7 @@ class B2LargeFileUploader {
         final Map<String,String> infos = new TreeMap<>();
         //noinspection CollectionAddAllCanBeReplacedWithConstructor
         infos.putAll(largeFileVersion.getFileInfo());
-        infos.remove(B2Headers.LARGE_FILE_SHA1);
+        infos.remove(B2Headers.LARGE_FILE_SHA1_INFO_NAME);
         throwIfMismatch("fileInfo", toString(request.getFileInfo()), toString(infos));
     }
 
